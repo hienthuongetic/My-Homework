@@ -1,0 +1,9 @@
+{
+  "name": "my-homework-gv",
+  "main": "cloudflare/index.mjs",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "node ../cloudflare/build.mjs so-bai-tap" }
+}

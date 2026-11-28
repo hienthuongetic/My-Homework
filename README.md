@@ -3,6 +3,31 @@
 - `so-bai-tap/` là site giáo viên để soạn đề, tạo link thi, xem bài làm, xuất Excel và giao bộ từ vựng.
 - `phong-thi/` là site học sinh để làm bài, nhận kết quả và học flashcard theo link.
 
+## Cloudflare Workers Free
+
+| Worker | Thư mục gốc | Địa chỉ |
+| --- | --- | --- |
+| `my-homework-gv` | `so-bai-tap` | [Sổ Bài Tập](https://my-homework-gv.hienthuongetic.workers.dev/) |
+| `my-homework-hs` | `phong-thi` | [Phòng thi](https://my-homework-hs.hienthuongetic.workers.dev/) |
+
+Kết nối từng Worker với nhánh `main` của cùng repo GitHub. Các lệnh dưới đây chạy từ thư mục gốc của Worker tương ứng.
+
+| Worker | Lệnh deploy |
+| --- | --- |
+| GV | `npx --yes wrangler@4.102.0 deploy` |
+| HS | `npx --yes wrangler@4.102.0 d1 migrations apply DB --remote && npx --yes wrangler@4.102.0 deploy` |
+
+Worker HS dùng binding `DB` đến D1 `my-homework-data`. Wrangler áp dụng các tệp SQL trong `phong-thi/drizzle/` và ghi lại các migration đã chạy. Nếu dùng tài khoản Cloudflare khác, tạo một cơ sở dữ liệu mới và cập nhật `database_id` trong cấu hình HS. Biến build `CLOUDFLARE_WORKERS_SUBDOMAIN` thay được tên miền phụ của tài khoản. Có thể đặt `TEACHER_SITE_ORIGIN` và `STUDENT_SITE_ORIGIN` khi dùng tên miền riêng.
+
+Trong Cloudflare, đặt các giá trị sau dưới dạng secret trên từng Worker.
+
+| Worker | Secret |
+| --- | --- |
+| GV | `TEACHER_PASSWORD`, `EXAM_SERVICE_CODE` |
+| HS | `TEACHER_CODE`, `EXAM_LINK_SECRET` |
+
+Tài khoản GV mặc định là `gv`. `EXAM_SERVICE_CODE` và `TEACHER_CODE` phải giống nhau. `EXAM_LINK_SECRET` là khóa 32 byte biểu diễn bằng 64 ký tự hex. Không đưa các giá trị này vào Git. Nếu muốn dùng lại mã bảo vệ của các link thi đã tạo, cần giữ khóa mã hóa cũ cùng dữ liệu bài thi. Lịch sử trong Netlify Blobs và các đề lưu trong trình duyệt GV cần được chuyển riêng. Giữ site Netlify hoạt động trong lúc xác minh dữ liệu trên Cloudflare.
+
 ## Hai site Netlify từ một repo
 
 | Site | Địa chỉ |

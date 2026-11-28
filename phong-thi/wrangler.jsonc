@@ -1,0 +1,14 @@
+{
+  "name": "my-homework-hs",
+  "main": "dist/server/cloudflare.mjs",
+  "compatibility_date": "2026-11-28",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "node ../cloudflare/build.mjs phong-thi" },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "my-homework-data",
+    "database_id": "5e0cddee-36d2-429e-a881-e570a03f9fcf",
+    "migrations_dir": "drizzle"
+  }]
+}
