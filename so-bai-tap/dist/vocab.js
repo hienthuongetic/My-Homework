@@ -3,10 +3,12 @@
 const vocabDeckForm = byId('vocabDeckForm');
 const vocabAssignForm = byId('vocabAssignForm');
 const vocabRows = byId('vocabCards');
+const vocabDraftKey = 'so-bai-tap-vocab-draft';
 const vocabMaxCards = 200;
 const vocabDate = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 const vocabStatusLabels = { open: 'Đang mở', scheduled: 'Chưa mở', closed: 'Đã đóng', expired: 'Hết hạn' };
 let vocabDeckId;
+let vocabEditing = false;
 let vocabAssignmentId;
 let vocabDecks = [];
 let vocabAssignments = [];
@@ -72,7 +74,11 @@ async function loadVocabAssignments() {
 
 function openVocabView(next) {
   if (next === 'vocab-library') loadVocabDecks().catch(() => {});
-  if (next === 'vocab-editor' && !vocabDeckId) editVocabDeck();
+  if (next === 'vocab-editor' && !vocabDeckId) {
+    const draft = restoredVocabDraft();
+    if (draft) editVocabDeck(draft.id, draft, draft.editing);
+    else editVocabDeck();
+  }
   if (next === 'vocab-assign') {
     byId('vocabAssignError').textContent = '';
     const audience = vocabAssignForm.elements.audience;
@@ -85,19 +91,49 @@ function openVocabView(next) {
   }
 }
 
-function editVocabDeck(id = crypto.randomUUID(), deck = {}) {
+function editVocabDeck(id = crypto.randomUUID(), deck = {}, editing = false) {
   vocabDeckId = id;
+  vocabEditing = editing;
   const title = byId('vocabEditorTitle');
-  title.textContent = deck.title ? 'Chỉnh sửa bộ từ' : 'Thêm từ vựng';
+  title.textContent = editing ? 'Chỉnh sửa bộ từ' : 'Thêm từ vựng';
   if (view === 'vocab-editor') byId('crumb').textContent = title.textContent;
   vocabDeckForm.reset();
   vocabDeckForm.elements.title.value = deck.title ?? '';
   vocabDeckForm.elements.description.value = deck.description ?? '';
+  byId('vocabPasteText').value = deck.paste ?? '';
   byId('vocabPasteError').textContent = '';
   byId('vocabEditError').textContent = '';
+  byId('vocabLogin').hidden = true;
   vocabRows.replaceChildren();
   (deck.cards ?? [{}]).forEach(appendVocabCard);
   updateVocabCount();
+}
+
+function readVocabCard(row) {
+  return {
+    word: row.querySelector('[name=word]').value,
+    meaning: row.querySelector('[name=meaning]').value,
+    ipa: row.querySelector('[name=ipa]').value,
+    image: row.querySelector('[name=imageUrl]').value.trim() || row.vocabImage
+  };
+}
+
+function restoredVocabDraft() {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(vocabDraftKey));
+    if (draft?.id && Array.isArray(draft.cards) && draft.cards.length) return draft;
+  } catch { /* The editor remains usable if session storage is unavailable. */ }
+}
+
+function persistVocabDraft() {
+  if (!vocabDeckId) return;
+  const { title, description } = vocabDeckForm.elements;
+  try {
+    sessionStorage.setItem(vocabDraftKey, JSON.stringify({
+      id: vocabDeckId, editing: vocabEditing, title: title.value, description: description.value,
+      paste: byId('vocabPasteText').value, cards: [...vocabRows.children].map(readVocabCard)
+    }));
+  } catch { /* The current tab still holds the draft in the editor. */ }
 }
 
 function updateVocabCount() {
@@ -146,6 +182,7 @@ function appendVocabCard(card = {}) {
     if (url.value.trim()) row.vocabImage = '';
     note.textContent = '';
     if (!url.value.trim() || isHttpsImage(url.value.trim())) previewImage();
+    persistVocabDraft();
   };
   file.onchange = async () => {
     const selected = file.files[0];
@@ -157,6 +194,7 @@ function appendVocabCard(card = {}) {
       url.value = '';
       note.textContent = 'Đã chọn ảnh.';
       previewImage();
+      persistVocabDraft();
     } catch (error) { note.textContent = error.message; }
     finally {
       file.value = '';
@@ -167,11 +205,13 @@ function appendVocabCard(card = {}) {
     if (file.disabled) return;
     row.vocabImage = url.value = note.textContent = '';
     previewImage();
+    persistVocabDraft();
   };
   row.querySelector('[data-card-remove]').onclick = () => {
     row.remove();
     if (!vocabRows.children.length) appendVocabCard();
     updateVocabCount();
+    persistVocabDraft();
   };
   vocabRows.append(row);
   previewImage();
@@ -231,6 +271,7 @@ function importVocabCards() {
     input.value = '';
     updateVocabCount();
     input.closest('details').open = false;
+    persistVocabDraft();
   } catch (problem) { error.textContent = problem.message; }
 }
 
@@ -238,35 +279,49 @@ vocabDeckForm.onsubmit = async event => {
   event.preventDefault();
   const form = event.currentTarget;
   const error = byId('vocabEditError');
+  const login = byId('vocabLogin');
   const save = form.querySelector('.primary');
   const id = vocabDeckId;
   error.textContent = '';
+  login.hidden = true;
+  persistVocabDraft();
   save.disabled = true;
+  form.inert = true;
   try {
     const { title, description } = form.elements;
     if (!title.value.trim()) throw Error('Hãy nhập tiêu đề bộ từ.');
     const cards = [...vocabRows.children].map((row, index) => {
-      const field = name => row.querySelector('[name=' + name + ']');
-      const text = name => field(name).value.trim();
-      const url = text('imageUrl');
-      if (field('imageFile').disabled) throw Error('Hãy đợi ảnh của thẻ ' + (index + 1) + ' tải xong.');
-      if (!text('word') || !text('meaning')) throw Error('Nhập từ và nghĩa cho thẻ ' + (index + 1) + '.');
+      const { word, meaning, ipa, image } = readVocabCard(row);
+      const url = row.querySelector('[name=imageUrl]').value.trim();
+      if (row.querySelector('[name=imageFile]').disabled) throw Error('Hãy đợi ảnh của thẻ ' + (index + 1) + ' tải xong.');
+      if (!word.trim() || !meaning.trim()) throw Error('Nhập từ và nghĩa cho thẻ ' + (index + 1) + '.');
       if (url && !isHttpsImage(url)) throw Error('Ảnh ở thẻ ' + (index + 1) + ' cần địa chỉ HTTPS hợp lệ.');
-      return { word: text('word'), meaning: text('meaning'), ipa: text('ipa'), image: url || row.vocabImage };
+      return { word: word.trim(), meaning: meaning.trim(), ipa: ipa.trim(), image };
     });
     const deck = { title: title.value.trim(), description: description.value.trim(), cards };
     if (new TextEncoder().encode(JSON.stringify(deck)).length > 1500000) {
       throw Error('Bộ từ vượt quá 1,5 MB. Hãy dùng link HTTPS cho một số ảnh hoặc chia bộ từ.');
     }
     await examRequest('/api/vocab/decks/' + id, deck);
-    if (view === 'vocab-editor' && vocabDeckId === id) {
+    if (vocabDeckId === id) {
+      try { sessionStorage.removeItem(vocabDraftKey); } catch { /* Clear the in-memory draft below. */ }
       vocabDeckId = undefined;
-      navigate('vocab-library');
+      if (view === 'vocab-editor') navigate('vocab-library');
     }
     notify('Đã lưu bộ từ.');
-  } catch (problem) { error.textContent = problem.message; }
-  finally { save.disabled = false; }
+  } catch (problem) {
+    if (vocabDeckId === id) {
+      error.textContent = problem.status === 401
+        ? 'Phiên giáo viên đã hết hiệu lực. Đăng nhập trong tab mới rồi quay lại bấm “Lưu bộ từ”.'
+        : problem.message;
+      login.hidden = problem.status !== 401;
+    }
+  } finally {
+    form.inert = false;
+    save.disabled = false;
+  }
 };
+vocabDeckForm.oninput = persistVocabDraft;
 
 function showVocabLink(id) {
   const url = new URL('/vocab/' + id, examOrigin).href;
@@ -316,6 +371,7 @@ byId('vocabAddCard').onclick = () => {
   if (vocabRows.children.length >= vocabMaxCards) return;
   appendVocabCard().querySelector('[name=word]').focus();
   updateVocabCount();
+  persistVocabDraft();
 };
 
 document.addEventListener('click', async event => {
@@ -324,6 +380,7 @@ document.addEventListener('click', async event => {
   const { vocabAction: operation, vocabId: id } = button.dataset;
   if (operation === 'new') {
     editVocabDeck();
+    persistVocabDraft();
     navigate('vocab-editor');
     return;
   }
@@ -336,7 +393,8 @@ document.addEventListener('click', async event => {
     if (operation === 'edit') {
       const deck = await examRequest('/api/vocab/decks/' + id);
       if (view !== 'vocab-library') return;
-      editVocabDeck(id, deck);
+      editVocabDeck(id, deck, true);
+      persistVocabDraft();
       navigate('vocab-editor');
     } else if (operation === 'assign') {
       navigate('vocab-assign');

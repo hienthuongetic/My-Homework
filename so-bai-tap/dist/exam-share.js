@@ -81,10 +81,15 @@ async function authorizeExamRequest(method, path, body) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ method, path, body })
   });
-  if (!permit.headers.get('content-type')?.includes('application/json')) throw Error('Hãy đăng nhập lại Sổ Bài Tập.');
-  const authorization = await permit.json();
-  if (!permit.ok) throw Error(authorization.error);
-  return authorization.token;
+  const authorization = permit.headers.get('content-type')?.includes('application/json')
+    ? await permit.json() : null;
+  if (permit.ok && authorization?.token) return authorization.token;
+  const message = authorization?.error ?? (permit.status === 401
+    ? 'Phiên giáo viên đã hết hiệu lực. Hãy đăng nhập lại Sổ Bài Tập.'
+    : 'Sổ Bài Tập chưa xác nhận được quyền thực hiện. Vui lòng thử lại.');
+  const error = Error(message);
+  error.status = permit.status;
+  throw error;
 }
 async function examRequest(path, payload) {
   const method = payload ? 'POST' : 'GET';
