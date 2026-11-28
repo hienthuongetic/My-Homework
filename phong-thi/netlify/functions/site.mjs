@@ -4,7 +4,7 @@ import schema from '../schema.mjs';
 import { blobSqlite } from '../../../netlify/blob-sqlite.mjs';
 import { d1Rest } from '../../../netlify/d1-rest.mjs';
 
-export const config = { path: ['/', '/index.html', '/style.css', '/student.js', '/api/*', '/review/*'] };
+export const config = { path: ['/', '/index.html', '/style.css', '/hello-kitty.png', '/student.js', '/api/*', '/review/*'] };
 
 export default function studentSite(request) {
   const env = process.env;

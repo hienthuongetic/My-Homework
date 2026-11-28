@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import app from '../app.mjs';
 
-export const config = { path: ['/', '/index.html', '/style.css', '/app.js', '/editor.js', '/exam-share.js', '/exam-xlsx.js', '/api/authorize-exam'] };
+export const config = { path: ['/', '/index.html', '/style.css', '/hello-kitty.png', '/app.js', '/editor.js', '/exam-share.js', '/exam-xlsx.js', '/api/authorize-exam'] };
 const hash = value => createHash('sha256').update(value).digest();
 
 export default function teacherSite(request) {
