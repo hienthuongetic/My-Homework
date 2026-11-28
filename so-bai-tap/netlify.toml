@@ -1,0 +1,10 @@
+[build]
+  command = "node netlify/build.mjs so-bai-tap"
+  publish = "so-bai-tap/netlify/public"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "so-bai-tap/netlify/functions"
+  node_bundler = "esbuild"

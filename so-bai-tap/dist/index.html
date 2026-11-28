@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sổ Bài Tập</title><meta name="description" content="Quản lý bài tập và kết quả học tập"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="editor.js"></script><script defer src="exam-xlsx.js"></script><script defer src="exam-share.js"></script></head>
+<body>
+<aside><div class="brand"><span>▤</span><div>Sổ Bài Tập<small>Không gian giảng dạy</small></div></div><nav aria-label="Điều hướng"><span class="nav-label">Bài tập</span><button data-view="library">▤ &nbsp; Danh sách bài tập</button><button data-view="editor">✚ &nbsp; Tạo bài tập</button><button data-view="assignments">✎ &nbsp; Giao bài tập</button><button data-view="classes">▦ &nbsp; Lớp học</button><button data-view="student">✎ &nbsp; Làm bài</button></nav><div class="profile"><b>GV</b><div>Giáo viên<small>Bản dùng thử trên thiết bị</small></div></div></aside>
+<main><header>Không gian giảng dạy <span>/</span> <strong id="crumb"></strong></header>
+<section id="library" hidden><div class="heading"><div><h1>Danh sách bài tập</h1><p>Chọn đề đã lưu để chỉnh sửa hoặc giao.</p></div><button class="primary" data-view="editor">＋ Tạo bài tập</button></div><div class="panel list" id="testLibrary"></div></section>
+<section id="assignments" hidden><div class="heading"><div><h1>Giao bài tập</h1><p>Chọn đề đã lưu, đặt số lượt làm và theo dõi bài đã giao.</p></div></div>
+<div class="panel editor-card fields assign-picker"><form id="assignmentPicker" class="fields"><label>Chọn bài tập<select id="assignmentTest" required></select></label><div class="actions"><button class="primary">Thiết lập và giao bài</button></div></form><p id="assignmentEmpty" class="help" hidden>Chưa có đề để giao. Hãy lưu một đề trong mục Tạo bài tập.</p></div>
+<div class="stats" id="stats"></div>
+<div class="panel editor-card fields assign-picker" id="examDashboard" hidden>
+<div class="section-heading"><h2>Kết quả Phòng thi</h2><button id="refreshExamDashboard" type="button">Cập nhật lượt làm</button></div>
+<div class="list" id="examDashboardRows"></div><p id="examDashboardStatus" class="help" role="status"></p></div>
+<div class="panel"><div class="toolbar"><label class="search">⌕ <input id="search" type="search" placeholder="Tìm theo tiêu đề…" aria-label="Tìm theo tiêu đề"></label><select id="classFilter" aria-label="Lọc theo lớp"></select></div>
+<div class="tabs" id="tabs" aria-label="Lọc trạng thái"><button data-status="all">Tất cả</button><button data-status="open">Đang mở</button><button data-status="closed">Đã đóng</button></div>
+<div class="table-wrap"><table><thead><tr><th>Bài tập</th><th>Lớp</th><th>Trạng thái</th><th>Hạn nộp</th><th>Kết quả</th><th>Tác vụ</th></tr></thead><tbody id="rows"></tbody></table></div><footer id="count"></footer></div></section>
+<section id="editor" hidden>
+<div class="heading"><div><h1>Tạo bài tập</h1><p>Soạn đề theo từng phần, lưu vào thư viện và giao khi cần.</p></div><button id="freshTest">Tạo đề trống</button></div>
+<form id="testForm" class="fields">
+<div class="panel editor-card fields"><label>Tiêu đề bài tập<input name="testTitle" maxlength="160" required></label><div class="editor-grid"><label>Thang điểm<input name="maxScore" type="number" min="1" max="1000" step="0.5" value="10" required></label><label>Thời gian làm bài (phút)<input name="minutes" type="number" min="0" max="180" value="0" required></label></div><p class="help">Nhập 0 phút để bỏ giới hạn thời gian.</p></div>
+<div id="testSections" class="fields"></div>
+<div class="actions editor-actions"><button id="addSection" type="button">＋ Thêm phần</button><button id="previewTest" type="button">Xem trước</button><button class="primary">Lưu đề</button></div><p id="editorError" class="error" role="alert"></p>
+</form>
+
+</section>
+<section id="classes" hidden><div class="heading"><div><h1>Lớp học</h1><p>Tạo lớp để phân loại và giao bài tập.</p></div><button class="primary" id="newClass">＋ Thêm lớp</button></div><div class="panel list" id="classList"></div></section>
+<section id="student" hidden><div class="heading"><div><h1>Làm bài</h1><p>Chọn bài và nhập họ tên để bắt đầu hoặc xem lại lượt đã nộp trên trình duyệt này.</p></div></div><div class="panel list" id="studentList"></div></section>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><form method="dialog"><button class="icon" aria-label="Đóng">×</button></form></div><div id="dialogBody"></div></dialog><output id="toast" role="status"></output>
+</body></html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phòng thi</title><link rel="stylesheet" href="/style.css"><script defer src="/student.js"></script></head>
+<body><header><strong>Phòng thi</strong><div id="clockbox" hidden><span id="clocklabel">Thời gian làm bài</span> <strong id="clock"></strong></div></header>
+<main><h1 id="title">Phòng thi</h1><p id="status" role="status">Mở liên kết đề thi do giáo viên cung cấp.</p>
+<div id="examAvailability" class="exam-availability" hidden><p id="deadlineNote"></p><button id="openLatestResult" type="button" hidden>Xem lại kết quả lần cuối</button></div>
+<section id="ready" class="cards" hidden><div class="card stats"><div>Số câu hỏi<strong id="total"></strong></div><div>Số lượt tối đa<strong id="limit"></strong></div></div>
+<form id="start" class="card"><label>Họ và tên<input name="name" maxlength="100" autocomplete="name" required></label><button>Bắt đầu làm bài</button></form></section>
+<section id="submittedReview" hidden class="review-layout">
+<aside class="card review-overview"><a href="https://so-bai-tap-kikate.retrochestnut3.chatgpt.site/" id="reviewBack">Về Sổ Bài Tập</a>
+<h2 id="reviewStudent"></h2><p id="reviewScore"></p><p id="reviewTime"></p><div id="reviewLegend" class="review-legend"></div>
+<h3>Danh sách câu hỏi</h3><nav id="reviewNav" aria-label="Danh sách câu hỏi"></nav></aside>
+<div id="reviewQuestions"></div></section>
+<form id="quiz" hidden><p id="attempt" class="intro"></p><div id="questions"></div><button id="submit">Nộp bài</button></form>
+<section class="card" id="result" hidden><h2>Đã nộp bài</h2><p id="resultText"></p><p id="feedbackNote"></p><div id="studentFeedback"></div><div class="result-actions"><button id="again" type="button">Về trang bắt đầu</button></div></section></main>
+<dialog id="rules" aria-labelledby="rulesTitle"><h2 id="rulesTitle">Nội quy trước khi làm bài</h2>
+<p>Không chuyển sang tab hoặc cửa sổ khác và không chụp ảnh màn hình trong lúc thi.</p>
+<p>Nếu rời tab sau khi bắt đầu, hệ thống sẽ tự nộp phần bài đã làm. Trình duyệt không thể chặn mọi cách chụp ảnh màn hình.</p>
+<form method="dialog"><button id="understand" value="accepted">Đã hiểu</button></form></dialog></body></html>

@@ -1,0 +1,10 @@
+[build]
+  command = "node netlify/build.mjs phong-thi"
+  publish = "phong-thi/netlify/public"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "phong-thi/netlify/functions"
+  node_bundler = "esbuild"

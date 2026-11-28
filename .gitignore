@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+.netlify/
+.env
+.env.*
+*.pem
+*.p8
+*-firebase-adminsdk-*.json
+*service-account*.json
+**/dist/server/
+**/netlify/app.mjs
+**/netlify/public/
+**/.openai/
