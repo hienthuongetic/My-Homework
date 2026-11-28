@@ -11,3 +11,4 @@ node_modules/
 **/netlify/app.mjs
 **/netlify/public/
 **/.openai/
+**/netlify/schema.mjs

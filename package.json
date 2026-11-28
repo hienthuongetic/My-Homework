@@ -1,0 +1,8 @@
+{
+  "name": "my-homework",
+  "private": true,
+  "dependencies": {
+    "@netlify/blobs": "10.7.0"
+  },
+  "packageManager": "pnpm@11.25.0"
+}
