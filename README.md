@@ -5,6 +5,13 @@
 
 ## Hai site Netlify từ một repo
 
+| Site | Địa chỉ |
+| --- | --- |
+| Giáo viên | [Sổ Bài Tập](https://my-homework-gv.netlify.app/) |
+| Học sinh | [Phòng thi](https://my-homework-hs.netlify.app/) |
+
+Phòng thi mở công khai theo link. Sổ Bài Tập được giữ riêng tư trên Netlify và dùng tài khoản ứng dụng `gv` với mật khẩu do chủ site đặt. Giáo viên tạo một link thi trong Sổ Bài Tập để chuyển cho học sinh.
+
 Tạo hai Netlify projects bằng **Import an existing project → GitHub**. Chọn cùng kho **hienthuongetic/My-Homework** và nhánh production `main`. Dùng package directory khác nhau cho mỗi project, để base directory ở gốc repo. Cấu hình của từng site nằm trong thư mục tương ứng.
 
 | Project | Package directory | Build command | Publish directory |
@@ -20,7 +27,7 @@ Thiết lập qua Netlify **Environment variables**. Đặt các biến URL tron
 
 | Site | Biến | Giá trị |
 | --- | --- | --- |
-| Cả hai | `TEACHER_SITE_ORIGIN`, `STUDENT_SITE_ORIGIN` | Hai URL gốc HTTPS của hai site |
+| Cả hai | `TEACHER_SITE_ORIGIN`, `STUDENT_SITE_ORIGIN` | Hai URL gốc HTTPS của hai site, mặc định là các địa chỉ trong bảng trên |
 | GV | `NETLIFY_TEACHER_PASSWORD` | Mật khẩu riêng, tối thiểu 16 ký tự |
 | GV | `NETLIFY_TEACHER_USER` | Tùy chọn, mặc định `gv` |
 | GV và HS | `EXAM_SERVICE_CODE` (GV), `TEACHER_CODE` (HS) | Cùng một mã bí mật mạnh |
