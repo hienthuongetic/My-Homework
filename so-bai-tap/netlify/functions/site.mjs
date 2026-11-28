@@ -10,7 +10,11 @@ export default function teacherSite(request) {
 
 export function handleTeacher(request, env) {
   const password = env.NETLIFY_TEACHER_PASSWORD;
-  if (!password || password.length < 16) return new Response('Site giáo viên chưa cấu hình mật khẩu.', { status: 503 });
+  if (!password) {
+    return new Response('Site giáo viên chưa nhận được biến NETLIFY_TEACHER_PASSWORD.', {
+      status: 503, headers: { 'Cache-Control': 'no-store' }
+    });
+  }
   const username = env.NETLIFY_TEACHER_USER || 'gv';
   const expected = hash('Basic ' + Buffer.from(username + ':' + password).toString('base64'));
   const provided = hash(request.headers.get('Authorization') ?? '');

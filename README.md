@@ -28,7 +28,7 @@ Thiết lập qua Netlify **Environment variables**. Đặt các biến URL tron
 | Site | Biến | Giá trị |
 | --- | --- | --- |
 | Cả hai | `TEACHER_SITE_ORIGIN`, `STUDENT_SITE_ORIGIN` | Hai URL gốc HTTPS của hai site, mặc định là các địa chỉ trong bảng trên |
-| GV | `NETLIFY_TEACHER_PASSWORD` | Mật khẩu riêng, tối thiểu 16 ký tự |
+| GV | `NETLIFY_TEACHER_PASSWORD` | Mật khẩu riêng do chủ site đặt |
 | GV | `NETLIFY_TEACHER_USER` | Tùy chọn, mặc định `gv` |
 | GV và HS | `EXAM_SERVICE_CODE` (GV), `TEACHER_CODE` (HS) | Cùng một mã bí mật mạnh |
 | HS | `EXAM_LINK_SECRET` | Khóa mã hóa 32 byte, biểu diễn bằng 64 ký tự hex |
