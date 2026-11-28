@@ -23,8 +23,9 @@ async function authorizeExam(request, env) {
     method === 'POST' && body === '{}';
   const vocabDeck = typeof path === 'string' && /^\/api\/vocab\/decks\/[a-f0-9-]{36}$/.test(path);
   const vocabAssignment = typeof path === 'string' && /^\/api\/vocab\/assignments\/[a-f0-9-]{36}(?:\/status)?$/.test(path);
+  const vocabProgress = typeof path === 'string' && /^\/api\/vocab\/assignments\/[a-f0-9-]{36}\/progress$/.test(path);
   const vocabulary = (method === 'GET' && body === '' &&
-      (vocabDeck || path === '/api/vocab/decks' || path === '/api/vocab/assignments')) ||
+      (vocabDeck || vocabProgress || path === '/api/vocab/decks' || path === '/api/vocab/assignments')) ||
     (method === 'POST' && typeof body === 'string' && body.length > 0 && (vocabDeck || vocabAssignment));
   if (!creating && !reviewing && !deleting && !vocabulary) return fail('Không tìm thấy thao tác.', 404);
   if (vocabulary ? utf8.encode(body).length > 1500000 : raw.length > 650000 || body.length > 300000) {

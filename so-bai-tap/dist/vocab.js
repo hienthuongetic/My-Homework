@@ -39,6 +39,7 @@ function renderVocabAssignments() {
     return '<article><div><strong>' + esc(item.title) + '</strong> <span class="badge ' + (available ? 'open' : 'closed') + '">' +
       esc(vocabStatusLabels[item.status]) + '</span><small>' + esc(item.audience) + ' · ' + item.size + ' thẻ' +
       (times ? ' · ' + esc(times) : '') + '</small></div><div class="actions vocab-row-actions">' +
+      '<button type="button" data-vocab-action="progress" data-vocab-id="' + esc(item.id) + '">Tiến độ</button>' +
       '<button type="button" data-vocab-action="link" data-vocab-id="' + esc(item.id) + '">Link học</button>' +
       '<button type="button" data-vocab-action="toggle" data-vocab-id="' + esc(item.id) + '"' +
       (item.status === 'expired' || item.closed && item.deadline && item.deadline <= Date.now() ? ' disabled' : '') + '>' +
@@ -336,6 +337,33 @@ function showVocabLink(id) {
   };
 }
 
+function showVocabProgress(assignment) {
+  show('Tiến độ từ vựng · ' + assignment.title,
+    '<div class="fields"><div class="section-heading"><p class="help">Số từ học sinh đánh dấu đã thuộc.</p>' +
+    '<button type="button" id="refreshVocabProgress">Cập nhật</button></div>' +
+    '<p id="vocabProgressStatus" role="status"></p><div id="vocabProgressRows" class="table-wrap"></div></div>');
+  const refresh = byId('refreshVocabProgress');
+  const note = byId('vocabProgressStatus');
+  const rows = byId('vocabProgressRows');
+  refresh.onclick = async () => {
+    refresh.disabled = true;
+    note.textContent = 'Đang tải tiến độ…';
+    try {
+      const result = await examRequest('/api/vocab/assignments/' + assignment.id + '/progress');
+      if (!dialog.open || !refresh.isConnected) return;
+      note.textContent = result.learners.length ? result.learners.length + ' lượt đăng ký học' : 'Chưa có học sinh bắt đầu học.';
+      rows.innerHTML = result.learners.length
+        ? '<table><thead><tr><th>Học sinh</th><th>Đã thuộc</th><th>Cập nhật</th></tr></thead><tbody>' +
+          result.learners.map(item => '<tr><td>' + esc(item.student) + '</td><td><strong>' + item.learned +
+            ' / ' + result.total + '</strong></td><td>' + esc(vocabDate.format(item.updated)) + '</td></tr>').join('') +
+          '</tbody></table>' : '';
+    } catch (problem) {
+      if (refresh.isConnected) note.textContent = problem.message;
+    } finally { refresh.disabled = false; }
+  };
+  refresh.click();
+}
+
 vocabAssignForm.onsubmit = async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -386,6 +414,10 @@ document.addEventListener('click', async event => {
   }
   if (operation === 'link') {
     showVocabLink(id);
+    return;
+  }
+  if (operation === 'progress') {
+    showVocabProgress(vocabAssignments.find(item => item.id === id));
     return;
   }
   button.disabled = true;

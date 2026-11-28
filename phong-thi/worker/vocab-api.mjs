@@ -42,6 +42,64 @@ function vocabAvailability(assignment, now) {
 
 const vocabAssignmentList = 'SELECT a.id, a.deck_id AS deckId, a.audience, a.opens, a.deadline, a.closed, a.created, d.title, d.size FROM vocab_assignment a JOIN vocab_deck d ON d.id = a.deck_id';
 
+function studyCards(cards) {
+  const appearances = new Map();
+  return cards.map(card => {
+    const content = JSON.stringify([card.word, card.meaning]);
+    const count = (appearances.get(content) ?? 0) + 1;
+    appearances.set(content, count);
+    return { ...card, key: count === 1 ? content : content + ':' + count };
+  });
+}
+
+const vocabKnownKeys = `(SELECT json_group_array(k.card_key) FROM vocab_learned k
+  WHERE k.assignment_id = l.assignment_id AND k.learner_id = l.id) AS known`;
+
+async function studyVocabulary(request, db, id, action, now) {
+  const assignment = await db.prepare(
+    'SELECT a.opens, a.deadline, a.closed, d.body FROM vocab_assignment a JOIN vocab_deck d ON d.id = a.deck_id WHERE a.id = ?'
+  ).bind(id).first();
+  if (!assignment) return fail('Không tìm thấy bài từ vựng. Hãy mở lại link giáo viên gửi.', 404);
+  const status = vocabAvailability(assignment, now);
+  if (status === 'scheduled') return apiResponse({ error: 'Bài từ vựng chưa mở.', opens: assignment.opens }, 403);
+  if (status !== 'open') return fail('Bài từ vựng đã đóng.', 410);
+  const { title, description, cards } = JSON.parse(assignment.body);
+  if (action === undefined) return apiResponse({ title, description, total: cards.length });
+
+  const raw = await request.text();
+  if (utf8.encode(raw).length > 8192) return fail('Yêu cầu vượt quá dung lượng cho phép.', 413);
+  const payload = JSON.parse(raw);
+  const token = payload?.token;
+  if (typeof token !== 'string' || !vocabId.test(token)) return fail('Phiên học chưa hợp lệ.', 400);
+  const entries = studyCards(cards);
+  if (action === 'start') {
+    const student = vocabText(payload.student, 100)?.normalize('NFC').replace(/\s+/gu, ' ');
+    if (!student) return fail('Hãy nhập họ và tên để bắt đầu học.', 400);
+    await db.prepare('INSERT OR IGNORE INTO vocab_learner (assignment_id, id, student, updated) VALUES (?, ?, ?, ?)')
+      .bind(id, token, student, now).run();
+    const learner = await db.prepare('SELECT l.student, ' + vocabKnownKeys + ' FROM vocab_learner l WHERE l.assignment_id = ? AND l.id = ?')
+      .bind(id, token).first();
+    if (learner.student !== student) return fail('Tên không khớp với phiên học đã lưu.', 409);
+    const known = new Set(JSON.parse(learner.known));
+    return apiResponse({ cards: entries, known: entries.filter(card => known.has(card.key)).map(card => card.key) });
+  }
+
+  if (!entries.some(card => card.key === payload.key) || typeof payload.learned !== 'boolean') {
+    return fail('Thẻ đã thay đổi. Hãy tải lại bộ từ rồi tiếp tục học.', 409);
+  }
+  const learner = await db.prepare('SELECT id FROM vocab_learner WHERE assignment_id = ? AND id = ?')
+    .bind(id, token).first();
+  if (!learner) return fail('Hãy nhập họ và tên để bắt đầu học.', 403);
+  const mark = payload.learned
+    ? 'INSERT OR IGNORE INTO vocab_learned (assignment_id, learner_id, card_key) VALUES (?, ?, ?)'
+    : 'DELETE FROM vocab_learned WHERE assignment_id = ? AND learner_id = ? AND card_key = ?';
+  await db.batch([
+    db.prepare(mark).bind(id, token, payload.key),
+    db.prepare('UPDATE vocab_learner SET updated = MAX(updated, ?) WHERE assignment_id = ? AND id = ?').bind(now, id, token)
+  ]);
+  return apiResponse({ learned: payload.learned });
+}
+
 async function vocabApi(request, env, path) {
   if (request.method === 'OPTIONS') return apiResponse({});
   const { DB: db } = env;
@@ -50,15 +108,11 @@ async function vocabApi(request, env, path) {
   const now = Date.now();
   if (extra !== undefined || (id !== undefined && !vocabId.test(id))) return fail('Không tìm thấy nội dung từ vựng.', 404);
 
-  if (resource === 'study' && id && action === undefined && method === 'GET') {
-    const assignment = await db.prepare(
-      'SELECT a.opens, a.deadline, a.closed, d.body FROM vocab_assignment a JOIN vocab_deck d ON d.id = a.deck_id WHERE a.id = ?'
-    ).bind(id).first();
-    if (!assignment) return fail('Không tìm thấy bài từ vựng. Hãy mở lại link giáo viên gửi.', 404);
-    const status = vocabAvailability(assignment, now);
-    if (status === 'scheduled') return apiResponse({ error: 'Bài từ vựng chưa mở.', opens: assignment.opens }, 403);
-    if (status !== 'open') return fail('Bài từ vựng đã đóng.', 410);
-    return apiResponse(JSON.parse(assignment.body));
+  if (resource === 'study' && id) {
+    if (action === undefined && method === 'GET' || ['start', 'progress'].includes(action) && method === 'POST') {
+      return studyVocabulary(request, db, id, action, now);
+    }
+    return fail('Không tìm thấy nội dung từ vựng.', 404);
   }
 
   if (!['decks', 'assignments'].includes(resource) || !['GET', 'POST'].includes(method)) {
@@ -90,6 +144,20 @@ async function vocabApi(request, env, path) {
     if (!id && action === undefined && method === 'GET') {
       const { results } = await db.prepare(vocabAssignmentList + ' ORDER BY a.created DESC').all();
       return apiResponse({ assignments: results.map(row => ({ ...row, status: vocabAvailability(row, now) })) });
+    }
+    if (id && action === 'progress' && method === 'GET') {
+      const assignment = await db.prepare(
+        'SELECT d.body FROM vocab_assignment a JOIN vocab_deck d ON d.id = a.deck_id WHERE a.id = ?'
+      ).bind(id).first();
+      if (!assignment) return fail('Không tìm thấy bài đã giao.', 404);
+      const { title, cards } = JSON.parse(assignment.body);
+      const keys = new Set(studyCards(cards).map(card => card.key));
+      const { results } = await db.prepare('SELECT l.student, l.updated, ' + vocabKnownKeys +
+        ' FROM vocab_learner l WHERE l.assignment_id = ? ORDER BY l.updated DESC, l.student').bind(id).all();
+      const learners = results.map(({ student, updated, known }) => ({
+        student, updated, learned: JSON.parse(known).filter(key => keys.has(key)).length
+      }));
+      return apiResponse({ title, total: cards.length, learners });
     }
     if (id && method === 'POST') {
       const payload = JSON.parse(raw);

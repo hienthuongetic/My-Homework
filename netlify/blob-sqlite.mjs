@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 
 const blobKey = 'exams.sqlite';
 
-export function blobSqlite(store, schema) {
+export function blobSqlite(store, schema, migrations = []) {
   async function query(operation, writes = false) {
     for (let retry = 0; retry < 8; retry++) {
       const entry = await store.getWithMetadata(blobKey, { type: 'arrayBuffer', consistency: 'strong' });
@@ -17,6 +17,13 @@ export function blobSqlite(store, schema) {
         connection = new DatabaseSync(filename);
         connection.exec('PRAGMA journal_mode = DELETE');
         if (!entry) connection.exec(schema);
+        if (migrations.length) {
+          const { user_version: version } = connection.prepare('PRAGMA user_version').get();
+          for (let index = version; index < migrations.length; index++) {
+            connection.exec(migrations[index]);
+            connection.exec('PRAGMA user_version = ' + (index + 1));
+          }
+        }
         const before = connection.prepare('SELECT total_changes() AS n').get().n;
         const result = operation(connection);
         const updated = writes && connection.prepare('SELECT total_changes() AS n').get().n !== before;

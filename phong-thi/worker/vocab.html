@@ -4,7 +4,17 @@
     <img src="/hello-kitty.png" alt="" width="124" height="124">
   </div>
   <p id="vocabStatus" role="status">Đang tải bộ từ…</p>
+  <form id="vocabStart" class="card vocab-start" hidden>
+    <label>Họ và tên<input type="text" name="student" maxlength="100" autocomplete="name" required></label>
+    <p id="vocabStartNote"></p>
+    <button type="submit">Bắt đầu học</button>
+    <p id="vocabStartError" class="vocab-error" role="alert"></p>
+  </form>
   <div id="vocabStudy" hidden>
+    <div class="vocab-tools vocab-student">
+      <strong id="vocabStudent"></strong>
+      <button type="button" id="vocabChangeStudent" class="vocab-secondary">Đổi người học</button>
+    </div>
     <div class="vocab-modes" role="group" aria-label="Chế độ học">
       <button type="button" data-mode="learn" aria-pressed="false">Học từ</button>
       <button type="button" data-mode="flip" aria-pressed="true">Thẻ hai mặt</button>
@@ -36,6 +46,7 @@
           </div>
         </div>
         <p id="vocabAudioStatus" role="status"></p>
+        <p id="vocabSaveStatus" role="status"></p>
         <p id="vocabComplete" hidden>Bạn đã thuộc tất cả các từ trong bộ này.</p>
       </section>
       <aside class="card vocab-word-list">

@@ -27,8 +27,10 @@ await writeFile(resolve(dir, 'netlify/app.mjs'), ported);
 if (site === 'phong-thi') {
   const schema = await readFile(resolve(dir, 'drizzle/0000_exams.sql'), 'utf8');
   const vocabSchema = await readFile(resolve(dir, 'drizzle/0001_vocabulary.sql'), 'utf8');
+  const vocabProgress = await readFile(resolve(dir, 'drizzle/0002_vocab_progress.sql'), 'utf8');
   await writeFile(resolve(dir, 'netlify/schema.mjs'), 'export default ' + JSON.stringify(schema) +
-    ';\nexport const vocabSchema = ' + JSON.stringify(vocabSchema) + ';\n');
+    ';\nexport const vocabSchema = ' + JSON.stringify(vocabSchema) +
+    ';\nexport const vocabMigrations = ' + JSON.stringify([vocabProgress]) + ';\n');
 }
 const publish = resolve(dir, 'netlify/public');
 await mkdir(publish, { recursive: true });

@@ -247,6 +247,15 @@ dialog::backdrop { background: #41102099; }
 .vocab-kicker { margin-bottom: 6px; font-size: .875rem; font-weight: 700; color: var(--primary); }
 .vocab-page .exam-heading > div { min-width: 0; }
 #vocabDescription { margin: 8px 0 0; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.vocab-start { max-width: 440px; }
+.vocab-start label { font-weight: 650; }
+.vocab-start input { font-weight: 400; }
+#vocabStartNote, #vocabSaveStatus { color: var(--muted); font-size: .9rem; }
+.vocab-error, #vocabSaveStatus.vocab-error { color: #a2193b; }
+#vocabStartError, #vocabSaveStatus { margin: 10px 0 0; }
+#vocabStartError:empty, #vocabSaveStatus:empty { display: none; }
+.vocab-student { margin-bottom: 14px; }
+#vocabStudent { min-width: 0; overflow-wrap: anywhere; }
 .vocab-modes, .vocab-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .vocab-modes { margin: 0 0 14px; }
 .vocab-modes button, .vocab-secondary {

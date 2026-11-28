@@ -1,6 +1,6 @@
 import { getStore } from '@netlify/blobs';
 import app from '../app.mjs';
-import schema, { vocabSchema } from '../schema.mjs';
+import schema, { vocabMigrations, vocabSchema } from '../schema.mjs';
 import { blobSqlite } from '../../../netlify/blob-sqlite.mjs';
 import { d1Rest } from '../../../netlify/d1-rest.mjs';
 
@@ -13,6 +13,6 @@ export default function studentSite(request) {
   const vocabulary = path.startsWith('/api/vocab/');
   const DB = env.CLOUDFLARE_D1_DATABASE_ID ? d1Rest(env) :
     blobSqlite(getStore({ name: vocabulary ? 'vocabulary-database' : 'exam-database', consistency: 'strong' }),
-      vocabulary ? vocabSchema : schema);
+      vocabulary ? vocabSchema : schema, vocabulary ? vocabMigrations : []);
   return app.fetch(request, { ...env, DB });
 }

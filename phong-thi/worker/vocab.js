@@ -2,9 +2,13 @@
 
 const vocab = id => document.getElementById(id);
 const assignmentId = location.pathname.split('/')[2];
-const knownKey = 'vocab-known-' + assignmentId;
+const profileKey = 'vocab-profile-' + assignmentId;
+const startVocab = vocab('vocabStart');
 const speech = window.speechSynthesis;
 const status = vocab('vocabStatus');
+let profile = { student: '', learners: [] };
+let learner;
+let savingProgress = false;
 let cards = [];
 let sequence = [];
 let known = new Set();
@@ -13,9 +17,8 @@ let position = 0;
 let back = false;
 let shuffled = false;
 
-const cardKey = card => JSON.stringify([card.word, card.meaning]);
 const searchKey = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
-const hasLearned = card => known.has(cardKey(card));
+const hasLearned = card => known.has(card.key);
 
 function showCard() {
   const current = sequence[position];
@@ -53,6 +56,7 @@ function showCard() {
     vocab('vocabPrevious').disabled = position === 0;
     vocab('vocabNext').disabled = position + 1 === sequence.length;
     const mark = vocab('vocabMark');
+    mark.disabled = savingProgress;
     mark.setAttribute('aria-pressed', hasLearned(card));
     mark.textContent = hasLearned(card) ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc';
   }
@@ -132,18 +136,37 @@ document.querySelector('.vocab-modes').onclick = event => {
   const next = event.target.closest('[data-mode]');
   if (next) changeMode(next.dataset.mode, sequence[position]);
 };
-vocab('vocabMark').onclick = () => {
-  const current = sequence[position];
-  const key = cardKey(cards[current]);
-  if (known.has(key)) known.delete(key);
-  else known.add(key);
-  try { localStorage.setItem(knownKey, JSON.stringify([...known])); } catch { /* Keep progress for this session. */ }
-  if (mode === 'review') {
-    sequence.splice(position, 1);
-    position = Math.max(0, Math.min(position, sequence.length - 1));
-    back = false;
+vocab('vocabMark').onclick = async () => {
+  if (!learner || savingProgress) return;
+  const cardIndex = sequence[position];
+  const key = cards[cardIndex].key;
+  const learned = !known.has(key);
+  const note = vocab('vocabSaveStatus');
+  savingProgress = true;
+  vocab('vocabChangeStudent').disabled = true;
+  vocab('vocabMark').disabled = true;
+  note.textContent = 'Đang lưu tiến độ…';
+  note.classList.remove('vocab-error');
+  try {
+    await vocabularyRequest('/progress', { token: learner.token, key, learned });
+    if (learned) known.add(key);
+    else known.delete(key);
+    const index = sequence.indexOf(cardIndex);
+    if (mode === 'review' && learned && index >= 0) {
+      sequence.splice(index, 1);
+      if (index < position) position--;
+      else if (index === position) back = false;
+      position = Math.max(0, Math.min(position, sequence.length - 1));
+    }
+    note.textContent = '';
+  } catch (error) {
+    note.classList.add('vocab-error');
+    note.textContent = error.message;
+  } finally {
+    savingProgress = false;
+    vocab('vocabChangeStudent').disabled = false;
+    showCard();
   }
-  showCard();
 };
 vocab('vocabSpeak').onclick = () => {
   const note = vocab('vocabAudioStatus');
@@ -161,24 +184,89 @@ vocab('vocabSpeak').onclick = () => {
   speech.speak(word);
 };
 
+async function vocabularyRequest(action = '', payload) {
+  let response;
+  try {
+    response = await fetch('/api/vocab/study/' + encodeURIComponent(assignmentId) + action, payload && {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+  } catch { throw Error('Không kết nối được với Phòng thi. Hãy thử lại.'); }
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw Error('Phòng thi chưa trả về kết quả hợp lệ. Hãy thử lại.');
+  }
+  const content = await response.json();
+  if (!response.ok) {
+    const opens = content.opens ? ' Giờ mở bài theo giờ Việt Nam: ' +
+      new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(content.opens) + '.' : '';
+    throw Error((content.error || 'Không tải được bộ từ.') + opens);
+  }
+  return content;
+}
+
+function showVocabStart() {
+  startVocab.elements.student.value = profile.student;
+  startVocab.querySelector('button').textContent = profile.student ? 'Tiếp tục học' : 'Bắt đầu học';
+  startVocab.hidden = false;
+  vocab('vocabStudy').hidden = true;
+}
+
+startVocab.onsubmit = async event => {
+  event.preventDefault();
+  const name = startVocab.elements.student.value.trim().normalize('NFC').replace(/\s+/gu, ' ');
+  const note = vocab('vocabStartError');
+  note.textContent = '';
+  if (!name) {
+    note.textContent = 'Hãy nhập họ và tên để bắt đầu học.';
+    return;
+  }
+  const studentKey = name.toLocaleLowerCase('vi');
+  let identity = profile.learners.find(item => item.student.toLocaleLowerCase('vi') === studentKey);
+  if (!identity) {
+    identity = { student: name, token: crypto.randomUUID() };
+    profile.learners.push(identity);
+  }
+  profile.student = identity.student;
+  try { localStorage.setItem(profileKey, JSON.stringify(profile)); } catch { /* Retain the current profile in this tab. */ }
+  startVocab.inert = true;
+  try {
+    const lesson = await vocabularyRequest('/start', identity);
+    learner = identity;
+    cards = lesson.cards;
+    known = new Set(lesson.known);
+    vocab('vocabStudent').textContent = identity.student;
+    vocab('vocabSaveStatus').textContent = '';
+    startVocab.hidden = true;
+    vocab('vocabStudy').hidden = false;
+    shuffled = false;
+    vocab('vocabSearch').value = '';
+    changeMode('flip');
+    vocab('vocabTurn').focus();
+  } catch (error) {
+    note.textContent = error.message;
+  } finally { startVocab.inert = false; }
+};
+
+vocab('vocabChangeStudent').onclick = () => {
+  learner = undefined;
+  showVocabStart();
+  startVocab.elements.student.select();
+};
+
 async function loadVocabulary() {
   if (!assignmentId) {
     status.textContent = 'Mở liên kết học từ vựng do giáo viên cung cấp.';
     return;
   }
   try {
-    const response = await fetch('/api/vocab/study/' + encodeURIComponent(assignmentId));
-    const deck = await response.json();
-    if (!response.ok) {
-      const opens = deck.opens ? ' Giờ mở bài theo giờ Việt Nam: ' +
-        new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' }).format(deck.opens) + '.' : '';
-      status.textContent = (deck.error || 'Không tải được bộ từ.') + opens;
-      return;
-    }
-    cards = deck.cards;
+    const deck = await vocabularyRequest();
     try {
-      const saved = JSON.parse(localStorage.getItem(knownKey));
-      if (Array.isArray(saved)) known = new Set(saved);
+      const saved = JSON.parse(localStorage.getItem(profileKey));
+      if (typeof saved?.student === 'string' && Array.isArray(saved.learners)) {
+        profile = {
+          student: saved.student,
+          learners: saved.learners.filter(item => typeof item?.student === 'string' && typeof item?.token === 'string')
+        };
+      }
     } catch { /* A new study session can start without stored progress. */ }
     vocab('vocabTitle').textContent = deck.title;
     document.title = 'Từ vựng · ' + deck.title;
@@ -186,10 +274,10 @@ async function loadVocabulary() {
     description.textContent = deck.description;
     description.hidden = !deck.description;
     status.hidden = true;
-    vocab('vocabStudy').hidden = false;
-    buildSequence();
-  } catch {
-    status.textContent = 'Không tải được bộ từ. Hãy kiểm tra kết nối rồi tải lại trang.';
+    vocab('vocabStartNote').textContent = 'Bộ từ có ' + deck.total + ' thẻ. Tiến độ đánh dấu “Đã thuộc” sẽ được gửi cho giáo viên.';
+    showVocabStart();
+  } catch (error) {
+    status.textContent = error.message;
   }
 }
 loadVocabulary();
