@@ -33,8 +33,19 @@ header {
   padding: 9px max(20px, calc((100% - 910px) / 2));
 }
 
-.site-brand { display: flex; align-items: center; gap: 9px; white-space: nowrap; font-size: 1.15rem; }
-.site-brand img { display: block; object-fit: contain; }
+.site-brand { display: flex; align-items: center; gap: 10px; }
+.site-brand img { display: block; flex: none; object-fit: contain; }
+.brand-copy { display: grid; gap: 3px; }
+.brand-line { display: flex; align-items: baseline; gap: 9px; white-space: nowrap; }
+.brand-name { font: italic 700 1.65rem/1 Georgia, serif; }
+.site-name {
+  border-inline-start: 1px solid var(--field);
+  padding-inline-start: 9px;
+  color: var(--muted);
+  font-size: .875rem;
+  font-weight: 650;
+}
+.brand-slogan { color: var(--muted); font-size: .875rem; line-height: 1.25; }
 #clockbox { display: flex; align-items: center; justify-content: flex-end; gap: 8px; font-size: .9rem; text-align: end; }
 #clock {
   font-variant-numeric: tabular-nums;
@@ -214,9 +225,21 @@ dialog::backdrop { background: #41102099; }
 @media (max-width: 620px) {
   main { padding: 18px 14px 45px; }
   header { padding-inline: 14px; }
+  .site-brand { gap: 6px; }
+  .brand-line { gap: 6px; }
+  .brand-name { font-size: 1.45rem; }
+  .site-name { padding-inline-start: 6px; }
   .exam-heading { min-height: 116px; }
   .cards { grid-template-columns: 1fr; }
   .card, .part { padding: 15px; }
   #clockbox { flex-wrap: wrap; gap: 2px 6px; }
   #clock { font-size: .95rem; }
+}
+
+@media (max-width: 360px) {
+  header { gap: 8px; }
+  .site-brand img { width: 34px; height: 34px; }
+  .brand-name { font-size: 1.3rem; }
+  .site-name, #clockbox { font-size: .8rem; }
+  #clock { padding-inline: 7px; }
 }
