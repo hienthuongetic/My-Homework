@@ -88,9 +88,12 @@ function renderWords() {
     button.textContent = card.word;
     if (index === selected) button.setAttribute('aria-current', 'true');
     if (hasLearned(card)) {
-      const state = document.createElement('span');
-      state.textContent = 'Đã thuộc';
-      button.append(state);
+      const check = document.createElement('span');
+      check.className = 'vocab-word-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.textContent = '✓';
+      button.setAttribute('aria-label', card.word + ', đã thuộc');
+      button.append(check);
     }
     li.append(button);
     return li;
@@ -140,7 +143,8 @@ vocab('vocabWords').onclick = event => {
   const selected = sequence.indexOf(index);
   if (selected === -1) changeMode('flip', index);
   else selectCard(index);
-  vocab('vocabWords').querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
+  vocabCard.focus({ preventScroll: true });
+  vocabCard.scrollIntoView({ block: 'nearest' });
 };
 document.querySelector('.vocab-modes').onclick = event => {
   const next = event.target.closest('[data-mode]');
