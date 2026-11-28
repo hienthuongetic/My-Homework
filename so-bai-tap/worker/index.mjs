@@ -38,6 +38,9 @@ export default {
     const path = new URL(request.url).pathname;
     if (path === '/api/authorize-exam') return authorizeExam(request, env);
     if (path.startsWith('/api/')) return fail('Không tìm thấy thao tác.', 404);
+    if (path === '/hello-kitty.png') return new Response(Uint8Array.from(atob(mascot), byte => byte.charCodeAt(0)), {
+      headers: { 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=86400', 'X-Content-Type-Options': 'nosniff' }
+    });
     const asset = assets[path === '/' ? '/index.html' : path];
     if (!asset) return new Response('Không tìm thấy trang.', { status: 404 });
     return new Response(asset.body, { headers: {

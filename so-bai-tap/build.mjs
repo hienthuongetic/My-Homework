@@ -11,6 +11,7 @@ const assets = {
 const files = await Promise.all(Object.entries(assets).map(async ([path, type]) => [
   '/' + path, { type, body: await readFile('dist/' + path, 'utf8') }
 ]));
+const mascot = await readFile('dist/hello-kitty.png', 'base64');
 await mkdir('dist/server', { recursive: true });
 await writeFile('dist/server/index.js', 'const assets = ' + JSON.stringify(Object.fromEntries(files)) +
-  ';\n' + await readFile('worker/index.mjs', 'utf8'));
+  ';\nconst mascot = ' + JSON.stringify(mascot) + ';\n' + await readFile('worker/index.mjs', 'utf8'));

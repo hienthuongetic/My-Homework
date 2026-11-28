@@ -308,5 +308,8 @@ export default { async fetch(request, env) {
   if (path.startsWith('/review/')) return reviewPage(request, env, path, headers);
   if (path === '/student.js') return new Response(studentScript, { headers: { ...headers, 'Content-Type': 'text/javascript; charset=utf-8' } });
   if (path === '/style.css') return new Response(studentStyle, { headers: { ...headers, 'Content-Type': 'text/css; charset=utf-8' } });
+  if (path === '/hello-kitty.png') return new Response(Uint8Array.from(atob(mascot), byte => byte.charCodeAt(0)), {
+    headers: { ...headers, 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }
+  });
   return new Response(studentPage, { headers: { ...headers, 'Content-Type': 'text/html; charset=utf-8' } });
 } };
