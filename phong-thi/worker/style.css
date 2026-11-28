@@ -276,7 +276,13 @@ dialog::backdrop { background: #41102099; }
 #vocabPosition { color: var(--primary-ink); font-weight: 700; }
 #vocabProgress { width: 100%; height: 10px; accent-color: var(--primary); }
 #vocabKnownCount { color: var(--muted); margin: 5px 0 12px; font-size: .875rem; }
+.vocab-card-stage { perspective: 1000px; }
+.vocab-card-flipper { display: grid; transform-style: preserve-3d; }
+.vocab-card-stage.can-animate .vocab-card-flipper { transition: transform 540ms ease-in-out; }
+.vocab-card-stage.is-flipped .vocab-card-flipper { transform: rotateY(180deg); }
 .vocab-card-face {
+  position: relative;
+  grid-area: 1 / 1;
   display: grid;
   align-content: center;
   justify-items: center;
@@ -288,10 +294,44 @@ dialog::backdrop { background: #41102099; }
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow-wrap: anywhere;
+  backface-visibility: hidden;
 }
-.vocab-card-face img { width: min(100%, 220px); height: 140px; object-fit: contain; }
+.vocab-card-back { transform: rotateY(180deg); }
+.vocab-card-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(53 60 67 / .11);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.vocab-card-stage.is-learned .vocab-card-face::after { opacity: 1; }
+.vocab-card-art { position: relative; max-width: min(100%, 220px); }
+.vocab-card-art img { display: block; height: 140px; max-width: 100%; object-fit: contain; }
+.vocab-card-art:has(img[hidden]) { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; }
+.vocab-card-check {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: #18764a;
+  color: white;
+  font-size: 1.05rem;
+  font-weight: 800;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.vocab-card-stage.is-learned .vocab-card-check { opacity: 1; }
 .vocab-card-face p { margin: 0; max-width: 100%; }
-#vocabWord, #vocabMeaning { color: var(--primary-ink); font-size: clamp(1.35rem, 5vw, 2.1rem); font-weight: 750; line-height: 1.2; }
+#vocabWord, #vocabMeaning, #vocabBackMeaning { color: var(--primary-ink); font-size: clamp(1.35rem, 5vw, 2.1rem); font-weight: 750; line-height: 1.2; }
 #vocabIpa { color: var(--muted); }
 .vocab-card-actions, .vocab-move { margin-top: 14px; }
 .vocab-card-actions { justify-content: center; }
@@ -306,6 +346,12 @@ dialog::backdrop { background: #41102099; }
 #vocabComplete { padding: 20px 0 6px; text-align: center; }
 #vocabAudioStatus { margin: 10px 0 0; color: var(--muted); }
 #vocabAudioStatus:empty { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vocab-card-stage.can-animate .vocab-card-flipper,
+  .vocab-card-face::after,
+  .vocab-card-check { transition: none; }
+}
 
 @media (max-width: 650px) {
   .vocab-layout { grid-template-columns: 1fr; }

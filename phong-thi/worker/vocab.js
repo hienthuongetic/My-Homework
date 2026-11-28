@@ -4,6 +4,8 @@ const vocab = id => document.getElementById(id);
 const assignmentId = location.pathname.split('/')[2];
 const profileKey = 'vocab-profile-' + assignmentId;
 const startVocab = vocab('vocabStart');
+const vocabCard = vocab('vocabCard');
+const pictures = vocabCard.querySelectorAll('img');
 const speech = window.speechSynthesis;
 const status = vocab('vocabStatus');
 let profile = { student: '', learners: [] };
@@ -20,7 +22,7 @@ let shuffled = false;
 const searchKey = text => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
 const hasLearned = card => known.has(card.key);
 
-function showCard() {
+function showCard(animateFlip = false) {
   const current = sequence[position];
   const card = cards[current];
   const learned = cards.filter(hasLearned).length;
@@ -34,31 +36,39 @@ function showCard() {
   vocab('vocabShuffle').setAttribute('aria-pressed', shuffled);
   vocab('vocabAudioStatus').textContent = '';
   if (card) {
-    const picture = vocab('vocabPicture');
-    if (card.image && picture.getAttribute('src') !== card.image) {
-      picture.hidden = false;
-      picture.src = card.image;
-    } else if (!card.image) {
-      picture.hidden = true;
-      picture.removeAttribute('src');
+    pictures.forEach(picture => {
+      if (card.image && picture.getAttribute('src') !== card.image) {
+        picture.hidden = false;
+        picture.src = card.image;
+      } else if (!card.image) {
+        picture.hidden = true;
+        picture.removeAttribute('src');
+      }
+    });
+    if (vocabCard.classList.contains('is-flipped') !== back) {
+      vocabCard.classList.toggle('can-animate', animateFlip);
+      vocabCard.classList.toggle('is-flipped', back);
     }
-    const word = vocab('vocabWord');
+    const learnedCard = hasLearned(card);
+    vocabCard.classList.toggle('is-learned', learnedCard);
+    vocab('vocabFront').setAttribute('aria-hidden', back);
+    vocab('vocabBack').setAttribute('aria-hidden', !back);
+    vocab('vocabWord').textContent = card.word;
     const ipa = vocab('vocabIpa');
     const meaning = vocab('vocabMeaning');
-    word.textContent = card.word;
-    word.hidden = mode !== 'learn' && back;
     ipa.textContent = card.ipa;
-    ipa.hidden = !card.ipa || word.hidden;
-    meaning.textContent = card.meaning;
-    meaning.hidden = mode !== 'learn' && !back;
+    ipa.hidden = !card.ipa;
+    meaning.textContent = mode === 'learn' ? card.meaning : '';
+    meaning.hidden = mode !== 'learn';
+    vocab('vocabBackMeaning').textContent = mode === 'learn' ? '' : card.meaning;
     vocab('vocabTurn').hidden = mode === 'learn';
     vocab('vocabTurn').textContent = back ? 'Xem từ tiếng Anh' : 'Lật thẻ';
     vocab('vocabPrevious').disabled = position === 0;
-    vocab('vocabNext').disabled = position + 1 === sequence.length;
+    vocab('vocabNext').disabled = position + 1 === sequence.length && !(mode === 'review' && learnedCard);
     const mark = vocab('vocabMark');
     mark.disabled = savingProgress;
-    mark.setAttribute('aria-pressed', hasLearned(card));
-    mark.textContent = hasLearned(card) ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc';
+    mark.setAttribute('aria-pressed', learnedCard);
+    mark.textContent = learnedCard ? 'Bỏ đánh dấu' : 'Đánh dấu đã thuộc';
   }
   renderWords();
 }
@@ -107,16 +117,20 @@ function changeMode(next, preferred) {
   buildSequence(preferred);
 }
 
-function move(offset) {
-  position += offset;
+function selectCard(index) {
+  const current = sequence[position];
+  if (mode === 'review' && index !== current && known.has(cards[current]?.key)) {
+    sequence.splice(position, 1);
+  }
+  position = index === undefined ? Math.max(0, sequence.length - 1) : sequence.indexOf(index);
   back = false;
   showCard();
 }
 
-vocab('vocabPicture').onerror = event => { event.currentTarget.hidden = true; };
-vocab('vocabTurn').onclick = () => { back = !back; showCard(); };
-vocab('vocabPrevious').onclick = () => move(-1);
-vocab('vocabNext').onclick = () => move(1);
+pictures.forEach(picture => { picture.onerror = () => { picture.hidden = true; }; });
+vocab('vocabTurn').onclick = () => { back = !back; showCard(true); };
+vocab('vocabPrevious').onclick = () => selectCard(sequence[position - 1]);
+vocab('vocabNext').onclick = () => selectCard(sequence[position + 1]);
 vocab('vocabSearch').oninput = renderWords;
 vocab('vocabShuffle').onclick = () => { shuffled = !shuffled; buildSequence(); };
 vocab('vocabWords').onclick = event => {
@@ -125,11 +139,7 @@ vocab('vocabWords').onclick = event => {
   const index = Number(button.dataset.wordIndex);
   const selected = sequence.indexOf(index);
   if (selected === -1) changeMode('flip', index);
-  else {
-    position = selected;
-    back = false;
-    showCard();
-  }
+  else selectCard(index);
   vocab('vocabWords').querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
 };
 document.querySelector('.vocab-modes').onclick = event => {
@@ -152,11 +162,9 @@ vocab('vocabMark').onclick = async () => {
     if (learned) known.add(key);
     else known.delete(key);
     const index = sequence.indexOf(cardIndex);
-    if (mode === 'review' && learned && index >= 0) {
+    if (mode === 'review' && learned && index >= 0 && index !== position) {
       sequence.splice(index, 1);
       if (index < position) position--;
-      else if (index === position) back = false;
-      position = Math.max(0, Math.min(position, sequence.length - 1));
     }
     note.textContent = '';
   } catch (error) {

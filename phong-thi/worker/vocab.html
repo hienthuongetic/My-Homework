@@ -29,11 +29,25 @@
         <progress id="vocabProgress" aria-label="Số từ đã thuộc"></progress>
         <p id="vocabKnownCount"></p>
         <div id="vocabCurrent">
-          <div id="vocabCard" class="vocab-card-face" aria-live="polite">
-            <img id="vocabPicture" alt="Hình minh họa" referrerpolicy="no-referrer" hidden>
-            <p id="vocabWord" lang="en"></p>
-            <p id="vocabIpa"></p>
-            <p id="vocabMeaning"></p>
+          <div id="vocabCard" class="vocab-card-stage" aria-live="polite">
+            <div class="vocab-card-flipper">
+              <div id="vocabFront" class="vocab-card-face">
+                <div class="vocab-card-art">
+                  <img id="vocabPicture" alt="Hình minh họa" referrerpolicy="no-referrer" hidden>
+                  <span class="vocab-card-check" aria-hidden="true">✓</span>
+                </div>
+                <p id="vocabWord" lang="en"></p>
+                <p id="vocabIpa"></p>
+                <p id="vocabMeaning"></p>
+              </div>
+              <div id="vocabBack" class="vocab-card-face vocab-card-back" aria-hidden="true">
+                <div class="vocab-card-art">
+                  <img alt="Hình minh họa" referrerpolicy="no-referrer" hidden>
+                  <span class="vocab-card-check" aria-hidden="true">✓</span>
+                </div>
+                <p id="vocabBackMeaning"></p>
+              </div>
+            </div>
           </div>
           <div class="vocab-tools vocab-card-actions">
             <button type="button" id="vocabTurn">Lật thẻ</button>
