@@ -10,7 +10,7 @@ async function authorizeExam(request, env) {
   if (request.headers.get('Origin') !== teacherOrigin) return fail('Yêu cầu gửi từ trang khác.', 403);
   if (!env.EXAM_SERVICE_CODE) return fail('Phòng thi chưa kết nối với Sổ Bài Tập.', 503);
   const raw = await request.text();
-  if (raw.length > 650000) return fail('Đề vượt quá giới hạn dung lượng.', 413);
+  if (raw.length > 3200000) return fail('Yêu cầu vượt quá giới hạn dung lượng.', 413);
   let operation;
   try { operation = JSON.parse(raw); }
   catch { return fail('Yêu cầu tạo đề chưa hợp lệ.', 400); }
@@ -21,8 +21,15 @@ async function authorizeExam(request, env) {
     method === 'GET' && body === '';
   const deleting = typeof path === 'string' && /^\/api\/[a-f0-9-]{36}\/delete-results$/.test(path) &&
     method === 'POST' && body === '{}';
-  if (!creating && !reviewing && !deleting) return fail('Không tìm thấy thao tác.', 404);
-  if (body.length > 300000) return fail('Đề vượt quá giới hạn dung lượng.', 413);
+  const vocabDeck = typeof path === 'string' && /^\/api\/vocab\/decks\/[a-f0-9-]{36}$/.test(path);
+  const vocabAssignment = typeof path === 'string' && /^\/api\/vocab\/assignments\/[a-f0-9-]{36}(?:\/status)?$/.test(path);
+  const vocabulary = (method === 'GET' && body === '' &&
+      (vocabDeck || path === '/api/vocab/decks' || path === '/api/vocab/assignments')) ||
+    (method === 'POST' && typeof body === 'string' && body.length > 0 && (vocabDeck || vocabAssignment));
+  if (!creating && !reviewing && !deleting && !vocabulary) return fail('Không tìm thấy thao tác.', 404);
+  if (vocabulary ? utf8.encode(body).length > 1500000 : raw.length > 650000 || body.length > 300000) {
+    return fail('Nội dung vượt quá giới hạn dung lượng.', 413);
+  }
 
   const expires = Date.now() + 120000;
   const nonce = crypto.randomUUID();

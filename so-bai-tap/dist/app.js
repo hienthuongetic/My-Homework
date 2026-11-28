@@ -236,6 +236,7 @@ function navigate(next) {
     if (button.dataset.view === view) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
+  if (next.startsWith('vocab-') && typeof openVocabView === 'function') openVocabView(next);
 }
 byId('newClass').onclick = addClass;
 byId('search').oninput = render;

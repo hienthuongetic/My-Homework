@@ -26,7 +26,9 @@ const ported = worker.replaceAll('https://so-bai-tap-kikate.retrochestnut3.chatg
 await writeFile(resolve(dir, 'netlify/app.mjs'), ported);
 if (site === 'phong-thi') {
   const schema = await readFile(resolve(dir, 'drizzle/0000_exams.sql'), 'utf8');
-  await writeFile(resolve(dir, 'netlify/schema.mjs'), 'export default ' + JSON.stringify(schema) + ';\n');
+  const vocabSchema = await readFile(resolve(dir, 'drizzle/0001_vocabulary.sql'), 'utf8');
+  await writeFile(resolve(dir, 'netlify/schema.mjs'), 'export default ' + JSON.stringify(schema) +
+    ';\nexport const vocabSchema = ' + JSON.stringify(vocabSchema) + ';\n');
 }
 const publish = resolve(dir, 'netlify/public');
 await mkdir(publish, { recursive: true });

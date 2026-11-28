@@ -6,7 +6,8 @@ const assets = {
   'app.js': 'text/javascript',
   'editor.js': 'text/javascript',
   'exam-share.js': 'text/javascript',
-  'exam-xlsx.js': 'text/javascript'
+  'exam-xlsx.js': 'text/javascript',
+  'vocab.js': 'text/javascript'
 };
 const files = await Promise.all(Object.entries(assets).map(async ([path, type]) => [
   '/' + path, { type, body: await readFile('dist/' + path, 'utf8') }

@@ -243,3 +243,62 @@ dialog::backdrop { background: #41102099; }
   .site-name, #clockbox { font-size: .8rem; }
   #clock { padding-inline: 7px; }
 }
+
+.vocab-kicker { margin-bottom: 6px; font-size: .875rem; font-weight: 700; color: var(--primary); }
+.vocab-page .exam-heading > div { min-width: 0; }
+#vocabDescription { margin: 8px 0 0; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.vocab-modes, .vocab-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.vocab-modes { margin: 0 0 14px; }
+.vocab-modes button, .vocab-secondary {
+  background: white;
+  color: var(--primary-ink);
+  border-color: var(--field);
+}
+.vocab-modes button[aria-pressed=true],
+.vocab-modes button:hover:not(:disabled),
+.vocab-secondary[aria-pressed=true],
+.vocab-secondary:hover:not(:disabled) {
+  background: var(--tint);
+  color: var(--primary-ink);
+  border-color: var(--primary);
+}
+.vocab-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 29%); gap: 16px; align-items: start; }
+.vocab-tools { justify-content: space-between; }
+#vocabPosition { color: var(--primary-ink); font-weight: 700; }
+#vocabProgress { width: 100%; height: 10px; accent-color: var(--primary); }
+#vocabKnownCount { color: var(--muted); margin: 5px 0 12px; font-size: .875rem; }
+.vocab-card-face {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 9px;
+  min-height: 242px;
+  padding: 22px 12px;
+  text-align: center;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.vocab-card-face img { width: min(100%, 220px); height: 140px; object-fit: contain; }
+.vocab-card-face p { margin: 0; max-width: 100%; }
+#vocabWord, #vocabMeaning { color: var(--primary-ink); font-size: clamp(1.35rem, 5vw, 2.1rem); font-weight: 750; line-height: 1.2; }
+#vocabIpa { color: var(--muted); }
+.vocab-card-actions, .vocab-move { margin-top: 14px; }
+.vocab-card-actions { justify-content: center; }
+.vocab-move { border-top: 1px solid var(--line); padding-top: 14px; }
+.vocab-word-list h2 { font-size: 1.1rem; color: var(--primary-ink); }
+.vocab-word-list label { font-size: .875rem; }
+#vocabWords { list-style: none; display: grid; gap: 5px; padding: 2px; margin: 0; max-height: 370px; overflow: auto; }
+#vocabWords:empty { display: none; }
+#vocabWords button { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 7px; text-align: start; overflow-wrap: anywhere; }
+#vocabWords button[aria-current=true] { background: var(--tint); border-color: var(--primary); }
+#vocabWords span { color: #175438; font-size: .8rem; }
+#vocabComplete { padding: 20px 0 6px; text-align: center; }
+#vocabAudioStatus { margin: 10px 0 0; color: var(--muted); }
+#vocabAudioStatus:empty { display: none; }
+
+@media (max-width: 650px) {
+  .vocab-layout { grid-template-columns: 1fr; }
+  #vocabWords { max-height: 240px; }
+}

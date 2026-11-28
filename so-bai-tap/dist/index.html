@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="vi">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#b6193b"><title>Sổ Bài Tập</title><meta name="description" content="Quản lý bài tập và kết quả học tập"><link rel="icon" href="hello-kitty.png" type="image/png"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="editor.js"></script><script defer src="exam-xlsx.js"></script><script defer src="exam-share.js"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#b6193b"><title>Sổ Bài Tập</title><meta name="description" content="Quản lý bài tập và kết quả học tập"><link rel="icon" href="hello-kitty.png" type="image/png"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="editor.js"></script><script defer src="exam-xlsx.js"></script><script defer src="exam-share.js"></script><script defer src="vocab.js"></script></head>
 <body>
-<aside><div class="brand"><img src="hello-kitty.png" alt="" width="48" height="48"><div>Sổ Bài Tập<small>Không gian giảng dạy</small></div></div><nav aria-label="Điều hướng"><span class="nav-label">Bài tập</span><button data-view="library">▤ &nbsp; Danh sách bài tập</button><button data-view="editor">✚ &nbsp; Tạo bài tập</button><button data-view="assignments">✎ &nbsp; Giao bài tập</button><button data-view="classes">▦ &nbsp; Lớp học</button><button data-view="student">✎ &nbsp; Làm bài</button></nav><div class="profile"><b>GV</b><div>Giáo viên<small>Bản dùng thử trên thiết bị</small></div></div></aside>
+<aside><div class="brand"><img src="hello-kitty.png" alt="" width="48" height="48"><div>Sổ Bài Tập<small>Không gian giảng dạy</small></div></div><nav aria-label="Điều hướng"><span class="nav-label">Bài tập</span><button data-view="library">▤ &nbsp; Danh sách bài tập</button><button data-view="editor">✚ &nbsp; Tạo bài tập</button><button data-view="assignments">✎ &nbsp; Giao bài tập</button><button data-view="classes">▦ &nbsp; Lớp học</button><button data-view="student">✎ &nbsp; Làm bài</button><span class="nav-label vocab-nav-label">Từ vựng</span><button data-view="vocab-library">▤ &nbsp; Danh sách từ vựng</button><button data-view="vocab-editor">✚ &nbsp; Thêm từ vựng</button><button data-view="vocab-assign">✎ &nbsp; Giao bài từ vựng</button></nav><div class="profile"><b>GV</b><div>Giáo viên<small>Bản dùng thử trên thiết bị</small></div></div></aside>
 <main><header>Không gian giảng dạy <span>/</span> <strong id="crumb"></strong></header>
 <section id="library" hidden><div class="heading"><div><h1>Danh sách bài tập</h1><p>Chọn đề đã lưu để chỉnh sửa hoặc giao.</p></div><button class="primary" data-view="editor">＋ Tạo bài tập</button></div><div class="panel list" id="testLibrary"></div></section>
 <section id="assignments" hidden><div class="heading"><div><h1>Giao bài tập</h1><p>Chọn đề đã lưu, đặt số lượt làm và theo dõi bài đã giao.</p></div></div>
@@ -25,6 +25,53 @@
 </section>
 <section id="classes" hidden><div class="heading"><div><h1>Lớp học</h1><p>Tạo lớp để phân loại và giao bài tập.</p></div><button class="primary" id="newClass">＋ Thêm lớp</button></div><div class="panel list" id="classList"></div></section>
 <section id="student" hidden><div class="heading"><div><h1>Làm bài</h1><p>Chọn bài và nhập họ tên để bắt đầu hoặc xem lại lượt đã nộp trên trình duyệt này.</p></div></div><div class="panel list" id="studentList"></div></section>
+<section id="vocab-library" hidden>
+  <div class="heading"><div><h1>Danh sách từ vựng</h1><p>Chọn một bộ thẻ để chỉnh sửa hoặc giao cho học sinh.</p></div><button type="button" class="primary" data-vocab-action="new">＋ Tạo bộ từ</button></div>
+  <div class="panel">
+    <div class="toolbar"><label class="search"><input id="vocabDeckSearch" type="search" placeholder="Tìm bộ từ…" aria-label="Tìm bộ từ"></label></div>
+    <p id="vocabLibraryStatus" class="vocab-notice" role="status"></p>
+    <div class="list" id="vocabDeckList"></div>
+  </div>
+</section>
+<section id="vocab-editor" hidden>
+  <div class="heading"><div><h1 id="vocabEditorTitle">Thêm từ vựng</h1><p>Nhập từ tiếng Anh, nghĩa tiếng Việt, phiên âm và hình minh họa.</p></div></div>
+  <form id="vocabDeckForm" class="fields">
+    <div class="panel editor-card fields">
+      <label>Tiêu đề bộ từ<input name="title" maxlength="160" placeholder="Ví dụ: Animals" required></label>
+      <label>Mô tả<textarea name="description" maxlength="2000" rows="2"></textarea></label>
+      <details class="vocab-paste"><summary>Dán nhiều từ</summary>
+        <p class="help" id="vocabPasteHelp">Sao chép các cột từ Excel hoặc Google Sheets theo thứ tự tiếng Anh, tiếng Việt, phiên âm và link ảnh. Hai cột cuối có thể để trống.</p>
+        <label>Nội dung đã sao chép<textarea id="vocabPasteText" rows="5" aria-describedby="vocabPasteHelp"></textarea></label>
+        <button id="vocabPasteAdd" type="button">Thêm từ đã dán</button>
+        <p class="error" id="vocabPasteError" role="alert"></p>
+      </details>
+    </div>
+    <div class="section-heading"><h2>Thẻ từ vựng <small id="vocabCardCount"></small></h2><button type="button" id="vocabAddCard">＋ Thêm thẻ</button></div>
+    <div id="vocabCards" class="fields"></div>
+    <div class="actions"><button class="primary">Lưu bộ từ</button><button type="button" data-view="vocab-library">Về danh sách</button></div>
+    <p class="error" id="vocabEditError" role="alert"></p>
+  </form>
+</section>
+<section id="vocab-assign" hidden>
+  <div class="heading"><div><h1>Giao bài từ vựng</h1><p>Tạo link học và đặt thời gian mở bài cho lớp.</p></div></div>
+  <form id="vocabAssignForm" class="panel editor-card fields assign-picker">
+    <div class="editor-grid">
+      <label>Bộ từ<select name="deck" required></select></label>
+      <label>Giao cho<select name="audience" required></select></label>
+      <label>Mở bài (giờ Việt Nam)<input type="datetime-local" name="opens"></label>
+      <label>Đóng bài (giờ Việt Nam)<input type="datetime-local" name="deadline"></label>
+    </div>
+    <p class="help">Để trống giờ mở nếu muốn học ngay. Ai có liên kết đều có thể mở bài trong thời gian cho phép.</p>
+    <div class="actions"><button class="primary">Tạo link học</button></div>
+    <p id="vocabAssignError" class="error" role="alert"></p>
+  </form>
+  <div class="panel">
+    <div class="toolbar"><label class="search"><input id="vocabAssignmentSearch" type="search" placeholder="Tìm bài đã giao…" aria-label="Tìm bài từ vựng đã giao"></label>
+      <select id="vocabAssignmentFilter" aria-label="Lọc bài từ vựng theo lớp"></select></div>
+    <p id="vocabAssignStatus" class="vocab-notice" role="status"></p>
+    <div class="list" id="vocabAssignmentList"></div>
+  </div>
+</section>
 </main>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><form method="dialog"><button class="icon" aria-label="Đóng">×</button></form></div><div id="dialogBody"></div></dialog><output id="toast" role="status"></output>
 </body></html>

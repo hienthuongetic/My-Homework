@@ -296,7 +296,7 @@ async function reviewPage(request, env, path, headers) {
 export default { async fetch(request, env) {
   const path = new URL(request.url).pathname;
   if (path.startsWith('/api/')) {
-    try { return await api(request, env, path); }
+    try { return await (path.startsWith('/api/vocab/') ? vocabApi(request, env, path) : api(request, env, path)); }
     catch (error) {
       if (error instanceof SyntaxError) return fail('Dữ liệu gửi lên chưa hợp lệ.', 400);
       console.error(error.message);
@@ -307,6 +307,11 @@ export default { async fetch(request, env) {
     'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'" };
   if (path.startsWith('/review/')) return reviewPage(request, env, path, headers);
   if (path === '/student.js') return new Response(studentScript, { headers: { ...headers, 'Content-Type': 'text/javascript; charset=utf-8' } });
+  if (path === '/vocab.js') return new Response(vocabScript, { headers: { ...headers, 'Content-Type': 'text/javascript; charset=utf-8' } });
+  if (path === '/vocab' || path.startsWith('/vocab/')) return new Response(vocabPage, { headers: {
+    ...headers, 'Content-Type': 'text/html; charset=utf-8',
+    'Content-Security-Policy': headers['Content-Security-Policy'] + "; img-src 'self' https: data:"
+  } });
   if (path === '/style.css') return new Response(studentStyle, { headers: { ...headers, 'Content-Type': 'text/css; charset=utf-8' } });
   if (path === '/hello-kitty.png') return new Response(Uint8Array.from(atob(mascot), byte => byte.charCodeAt(0)), {
     headers: { ...headers, 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }

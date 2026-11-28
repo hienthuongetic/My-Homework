@@ -1,0 +1,49 @@
+<main class="vocab-page">
+  <div class="exam-heading">
+    <div><p class="vocab-kicker">Từ vựng</p><h1 id="vocabTitle">Học từ vựng</h1><p id="vocabDescription" hidden></p></div>
+    <img src="/hello-kitty.png" alt="" width="124" height="124">
+  </div>
+  <p id="vocabStatus" role="status">Đang tải bộ từ…</p>
+  <div id="vocabStudy" hidden>
+    <div class="vocab-modes" role="group" aria-label="Chế độ học">
+      <button type="button" data-mode="learn" aria-pressed="false">Học từ</button>
+      <button type="button" data-mode="flip" aria-pressed="true">Thẻ hai mặt</button>
+      <button type="button" data-mode="review" aria-pressed="false">Ôn từ chưa thuộc</button>
+    </div>
+    <div class="vocab-layout">
+      <section class="card vocab-study-card" aria-label="Thẻ từ vựng">
+        <div class="vocab-tools">
+          <span id="vocabPosition" aria-live="polite"></span>
+          <button type="button" id="vocabShuffle" class="vocab-secondary" aria-pressed="false">Xáo thẻ</button>
+        </div>
+        <progress id="vocabProgress" aria-label="Số từ đã thuộc"></progress>
+        <p id="vocabKnownCount"></p>
+        <div id="vocabCurrent">
+          <div id="vocabCard" class="vocab-card-face" aria-live="polite">
+            <img id="vocabPicture" alt="Hình minh họa" referrerpolicy="no-referrer" hidden>
+            <p id="vocabWord" lang="en"></p>
+            <p id="vocabIpa"></p>
+            <p id="vocabMeaning"></p>
+          </div>
+          <div class="vocab-tools vocab-card-actions">
+            <button type="button" id="vocabTurn">Lật thẻ</button>
+            <button type="button" id="vocabSpeak" class="vocab-secondary">Nghe phát âm</button>
+            <button type="button" id="vocabMark" class="vocab-secondary" aria-pressed="false">Đánh dấu đã thuộc</button>
+          </div>
+          <div class="vocab-tools vocab-move">
+            <button type="button" id="vocabPrevious" class="vocab-secondary">Thẻ trước</button>
+            <button type="button" id="vocabNext" class="vocab-secondary">Thẻ tiếp</button>
+          </div>
+        </div>
+        <p id="vocabAudioStatus" role="status"></p>
+        <p id="vocabComplete" hidden>Bạn đã thuộc tất cả các từ trong bộ này.</p>
+      </section>
+      <aside class="card vocab-word-list">
+        <h2>Danh sách từ</h2>
+        <label>Tìm từ<input id="vocabSearch" type="search" placeholder="Tiếng Anh hoặc tiếng Việt"></label>
+        <ul id="vocabWords"></ul>
+        <p id="vocabNoWords" hidden>Không tìm thấy từ phù hợp.</p>
+      </aside>
+    </div>
+  </div>
+</main>

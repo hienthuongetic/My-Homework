@@ -1,7 +1,7 @@
 # My Homework
 
-- `so-bai-tap/` là site giáo viên để soạn đề, tạo link thi, xem bài làm và xuất Excel.
-- `phong-thi/` là site học sinh để làm bài, nộp bài và nhận kết quả.
+- `so-bai-tap/` là site giáo viên để soạn đề, tạo link thi, xem bài làm, xuất Excel và giao bộ từ vựng.
+- `phong-thi/` là site học sinh để làm bài, nhận kết quả và học flashcard theo link.
 
 ## Hai site Netlify từ một repo
 
@@ -35,7 +35,7 @@ Thiết lập qua Netlify **Environment variables**. Đặt các biến URL tron
 | HS | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_DATABASE_ID`, `CLOUDFLARE_D1_API_TOKEN` | Tùy chọn nếu muốn dùng D1 riêng |
 | HS | `FIREBASE_SERVICE_ACCOUNT` | Tùy chọn, JSON của tài khoản dịch vụ Firestore |
 
-Site GV trên Netlify dùng đăng nhập HTTP Basic qua HTTPS. Site HS mặc định lưu SQLite trong Netlify Blobs, dùng ghi có điều kiện để tránh ghi đè khi nộp đồng thời. Nếu đặt biến D1 riêng, tạo D1 trước và áp dụng `phong-thi/drizzle/0000_exams.sql` một lần bằng Cloudflare dashboard hoặc Wrangler. Đấu nối Firestore là tùy chọn.
+Site GV trên Netlify dùng đăng nhập HTTP Basic qua HTTPS. Site HS mặc định lưu SQLite trong Netlify Blobs, dùng ghi có điều kiện để tránh ghi đè khi nộp đồng thời. Bộ từ và link học dùng một kho SQLite riêng. Nếu đặt biến D1 riêng, áp dụng từng tệp `phong-thi/drizzle/0000_exams.sql` và `phong-thi/drizzle/0001_vocabulary.sql` một lần theo thứ tự bằng Cloudflare dashboard hoặc Wrangler. Đấu nối Firestore là tùy chọn.
 
 Bản dựng Netlify tạo nội dung phục vụ bởi Functions trong `netlify/app.mjs`. Thư mục publish chỉ có tệp tĩnh công khai `robots.txt`. Không đưa thông tin đăng nhập, khóa mã hóa, khóa JSON hoặc dữ liệu học sinh vào repo.
 
